@@ -1,0 +1,65 @@
+{
+  "name": "입찰 전결 - 매일 08:30",
+  "nodes": [
+    {
+      "id": "schedule",
+      "name": "매일 08:30",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [0, 0],
+      "parameters": {"rule": {"interval": [{"triggerAtHour": 8, "triggerAtMinute": 30}]}}
+    },
+    {
+      "id": "run-daily",
+      "name": "run-daily 호출",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [240, 0],
+      "parameters": {
+        "method": "POST",
+        "url": "http://host.docker.internal:8000/run-daily",
+        "options": {"timeout": 900000}
+      },
+      "onError": "continueErrorOutput"
+    },
+    {
+      "id": "send",
+      "name": "Slack 결재함 전송",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [480, -100],
+      "parameters": {
+        "method": "POST",
+        "url": "REPLACE_WITH_SLACK_WEBHOOK_URL",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ text: $json.slack_text }) }}",
+        "options": {}
+      }
+    },
+    {
+      "id": "alert",
+      "name": "Slack 오류 알림",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [480, 140],
+      "parameters": {
+        "method": "POST",
+        "url": "REPLACE_WITH_SLACK_WEBHOOK_URL",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ text: ':warning: 입찰 전결: run-daily 호출에 실패했습니다. PC의 API 서버를 확인하세요.' }) }}",
+        "options": {}
+      }
+    }
+  ],
+  "connections": {
+    "매일 08:30": {"main": [[{"node": "run-daily 호출", "type": "main", "index": 0}]]},
+    "run-daily 호출": {"main": [
+      [{"node": "Slack 결재함 전송", "type": "main", "index": 0}],
+      [{"node": "Slack 오류 알림", "type": "main", "index": 0}]
+    ]}
+  },
+  "settings": {"timezone": "Asia/Seoul"},
+  "active": false
+}

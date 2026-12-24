@@ -1,0 +1,11 @@
+# 규칙 필터 v1 (명백한 제외만). 규칙이 exclude하면 LLM을 호출하지 않는다.
+version: v2
+exclude_notice_kinds: [취소공고]
+require_class_name: ICT 서비스
+# v2: 분류명이 달라도 제목에 SW 단어가 있으면 거르지 않는다(v1에서 놓친 '지원 검토' 2건이 모두 분류명 때문이었다)
+class_override_pattern: "(소프트웨어|SW|개발|고도화|구축|플랫폼|홈페이지|앱|웹|AI|인공지능|데이터|클라우드|DB)"
+price_min: 30000000
+price_max: 500000000
+# 간발 제외(near_miss) 표시 폭: 금액 상·하한에서 이 비율 이내로 벗어난 경우
+near_miss_ratio: 0.10
+regions: [서울특별시]

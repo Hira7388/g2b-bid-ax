@@ -1,0 +1,402 @@
+[
+ {
+  "notice": {
+   "notice_id": "FX01-000",
+   "title": "가상시 민원 통합 포털 시스템 구축 용역",
+   "agency": "가상기관",
+   "estimated_price": 100000000,
+   "class_name": "ICT 서비스",
+   "notice_kind": "등록공고",
+   "contract_method": "제한경쟁",
+   "service_div": "일반용역",
+   "category": "용역",
+   "source": "ops"
+  },
+  "expect_rule": {
+   "decision": "pass",
+   "reasons": [],
+   "near_miss_ratio": null
+  }
+ },
+ {
+  "notice": {
+   "notice_id": "FX02-000",
+   "title": "가상구 홈페이지 유지보수 용역",
+   "agency": "가상기관",
+   "estimated_price": 45000000,
+   "class_name": "ICT 서비스",
+   "notice_kind": "등록공고",
+   "contract_method": "제한경쟁",
+   "service_div": "일반용역",
+   "category": "용역",
+   "source": "ops"
+  },
+  "expect_rule": {
+   "decision": "pass",
+   "reasons": [],
+   "near_miss_ratio": null
+  }
+ },
+ {
+  "notice": {
+   "notice_id": "FX03-000",
+   "title": "가상청 무인민원발급기 유지보수 용역",
+   "agency": "가상기관",
+   "estimated_price": 60000000,
+   "class_name": "ICT 서비스",
+   "notice_kind": "등록공고",
+   "contract_method": "제한경쟁",
+   "service_div": "일반용역",
+   "category": "용역",
+   "source": "ops"
+  },
+  "expect_rule": {
+   "decision": "pass",
+   "reasons": [],
+   "near_miss_ratio": null
+  }
+ },
+ {
+  "notice": {
+   "notice_id": "FX04-000",
+   "title": "가상시 통합관제시스템 고도화 용역",
+   "agency": "가상기관",
+   "estimated_price": 100000000,
+   "class_name": "ICT 서비스",
+   "notice_kind": "취소공고",
+   "contract_method": "제한경쟁",
+   "service_div": "일반용역",
+   "category": "용역",
+   "source": "ops"
+  },
+  "expect_rule": {
+   "decision": "exclude",
+   "reasons": [
+    "notice_kind:취소공고"
+   ],
+   "near_miss_ratio": null
+  }
+ },
+ {
+  "notice": {
+   "notice_id": "FX05-000",
+   "title": "가상원 업무시스템 개발 용역",
+   "agency": "가상기관",
+   "estimated_price": 540000000,
+   "class_name": "ICT 서비스",
+   "notice_kind": "등록공고",
+   "contract_method": "제한경쟁",
+   "service_div": "일반용역",
+   "category": "용역",
+   "source": "ops"
+  },
+  "expect_rule": {
+   "decision": "exclude",
+   "reasons": [
+    "price_above_max"
+   ],
+   "near_miss_ratio": 0.08
+  }
+ },
+ {
+  "notice": {
+   "notice_id": "FX06-000",
+   "title": "가상군 모바일 앱 개발 용역",
+   "agency": "가상기관",
+   "estimated_price": 28500000,
+   "class_name": "ICT 서비스",
+   "notice_kind": "등록공고",
+   "contract_method": "제한경쟁",
+   "service_div": "일반용역",
+   "category": "용역",
+   "source": "ops"
+  },
+  "expect_rule": {
+   "decision": "exclude",
+   "reasons": [
+    "price_below_min"
+   ],
+   "near_miss_ratio": 0.05
+  }
+ },
+ {
+  "notice": {
+   "notice_id": "FX07-000",
+   "title": "가상공사 차세대 정보시스템 구축",
+   "agency": "가상기관",
+   "estimated_price": 3000000000,
+   "class_name": "ICT 서비스",
+   "notice_kind": "등록공고",
+   "contract_method": "제한경쟁",
+   "service_div": "일반용역",
+   "category": "용역",
+   "source": "ops"
+  },
+  "expect_rule": {
+   "decision": "exclude",
+   "reasons": [
+    "price_above_max"
+   ],
+   "near_miss_ratio": null
+  }
+ },
+ {
+  "notice": {
+   "notice_id": "FX08-000",
+   "title": "가상빌딩 청사 시설물 유지관리 용역",
+   "agency": "가상기관",
+   "estimated_price": 100000000,
+   "class_name": "시설물관리 및 청소서비스",
+   "notice_kind": "등록공고",
+   "contract_method": "제한경쟁",
+   "service_div": "일반용역",
+   "category": "용역",
+   "source": "ops"
+  },
+  "expect_rule": {
+   "decision": "exclude",
+   "reasons": [
+    "class_name:시설물관리 및 청소서비스"
+   ],
+   "near_miss_ratio": null
+  }
+ },
+ {
+  "notice": {
+   "notice_id": "FX09-000",
+   "title": "가상재단 데이터 분석 용역",
+   "agency": "가상기관",
+   "estimated_price": 100000000,
+   "class_name": null,
+   "notice_kind": "등록공고",
+   "contract_method": "제한경쟁",
+   "service_div": "일반용역",
+   "category": "용역",
+   "source": "ops"
+  },
+  "expect_rule": {
+   "decision": "pass",
+   "reasons": [
+    "missing:class_name"
+   ],
+   "near_miss_ratio": null
+  }
+ },
+ {
+  "notice": {
+   "notice_id": "FX10-000",
+   "title": "가상대학 학사 시스템 개선 용역",
+   "agency": "가상기관",
+   "estimated_price": null,
+   "class_name": "ICT 서비스",
+   "notice_kind": "등록공고",
+   "contract_method": "제한경쟁",
+   "service_div": "일반용역",
+   "category": "용역",
+   "source": "ops"
+  },
+  "expect_rule": {
+   "decision": "pass",
+   "reasons": [
+    "missing:estimated_price"
+   ],
+   "near_miss_ratio": null
+  }
+ },
+ {
+  "notice": {
+   "notice_id": "FX11-000",
+   "title": "가상원 웹 접근성 개선 용역",
+   "agency": "가상기관",
+   "estimated_price": 30000000,
+   "class_name": "ICT 서비스",
+   "notice_kind": "등록공고",
+   "contract_method": "제한경쟁",
+   "service_div": "일반용역",
+   "category": "용역",
+   "source": "ops"
+  },
+  "expect_rule": {
+   "decision": "pass",
+   "reasons": [],
+   "near_miss_ratio": null
+  }
+ },
+ {
+  "notice": {
+   "notice_id": "FX12-000",
+   "title": "가상시 AI 챗봇 플랫폼 구축",
+   "agency": "가상기관",
+   "estimated_price": 500000000,
+   "class_name": "ICT 서비스",
+   "notice_kind": "등록공고",
+   "contract_method": "제한경쟁",
+   "service_div": "일반용역",
+   "category": "용역",
+   "source": "ops"
+  },
+  "expect_rule": {
+   "decision": "pass",
+   "reasons": [],
+   "near_miss_ratio": null
+  }
+ },
+ {
+  "notice": {
+   "notice_id": "FX13-000",
+   "title": "가상구 정보시스템 운영 용역(변경공고)",
+   "agency": "가상기관",
+   "estimated_price": 100000000,
+   "class_name": "ICT 서비스",
+   "notice_kind": "변경공고",
+   "contract_method": "제한경쟁",
+   "service_div": "일반용역",
+   "category": "용역",
+   "source": "ops"
+  },
+  "expect_rule": {
+   "decision": "pass",
+   "reasons": [],
+   "near_miss_ratio": null
+  }
+ },
+ {
+  "notice": {
+   "notice_id": "FX14-000",
+   "title": "가상도 재난 문자 시스템 유지관리(재공고)",
+   "agency": "가상기관",
+   "estimated_price": 100000000,
+   "class_name": "ICT 서비스",
+   "notice_kind": "재공고",
+   "contract_method": "제한경쟁",
+   "service_div": "일반용역",
+   "category": "용역",
+   "source": "ops"
+  },
+  "expect_rule": {
+   "decision": "pass",
+   "reasons": [],
+   "near_miss_ratio": null
+  }
+ },
+ {
+  "notice": {
+   "notice_id": "FX15-000",
+   "title": "가상시 전산장비 통합유지보수",
+   "agency": "가상기관",
+   "estimated_price": 10000000,
+   "class_name": "ICT 서비스",
+   "notice_kind": "취소공고",
+   "contract_method": "제한경쟁",
+   "service_div": "일반용역",
+   "category": "용역",
+   "source": "ops"
+  },
+  "expect_rule": {
+   "decision": "exclude",
+   "reasons": [
+    "notice_kind:취소공고",
+    "price_below_min"
+   ],
+   "near_miss_ratio": null
+  }
+ },
+ {
+  "notice": {
+   "notice_id": "FX16-000",
+   "title": "가상청 공사관리 시스템",
+   "agency": "가상기관",
+   "estimated_price": 540000000,
+   "class_name": "기술용역",
+   "notice_kind": "등록공고",
+   "contract_method": "제한경쟁",
+   "service_div": "일반용역",
+   "category": "용역",
+   "source": "ops"
+  },
+  "expect_rule": {
+   "decision": "exclude",
+   "reasons": [
+    "class_name:기술용역",
+    "price_above_max"
+   ],
+   "near_miss_ratio": null
+  }
+ },
+ {
+  "notice": {
+   "notice_id": "FX17-000",
+   "title": "가상공단 AI 데이터 라벨링 플랫폼 개발",
+   "agency": "가상기관",
+   "estimated_price": 150000000,
+   "class_name": "ICT 서비스",
+   "notice_kind": "등록공고",
+   "contract_method": "제한경쟁",
+   "service_div": "일반용역",
+   "category": "용역",
+   "source": "ops"
+  },
+  "expect_rule": {
+   "decision": "pass",
+   "reasons": [],
+   "near_miss_ratio": null
+  }
+ },
+ {
+  "notice": {
+   "notice_id": "FX18-000",
+   "title": "가상군 홈페이지 리뉴얼 용역",
+   "agency": "가상기관",
+   "estimated_price": 80000000,
+   "class_name": "ICT 서비스",
+   "notice_kind": "등록공고",
+   "contract_method": "제한경쟁",
+   "service_div": "일반용역",
+   "category": "용역",
+   "source": "ops"
+  },
+  "expect_rule": {
+   "decision": "pass",
+   "reasons": [],
+   "near_miss_ratio": null
+  }
+ },
+ {
+  "notice": {
+   "notice_id": "FX19-000",
+   "title": "가상원 보안관제 위탁운영",
+   "agency": "가상기관",
+   "estimated_price": 220000000,
+   "class_name": "ICT 서비스",
+   "notice_kind": "등록공고",
+   "contract_method": "제한경쟁",
+   "service_div": "일반용역",
+   "category": "용역",
+   "source": "ops"
+  },
+  "expect_rule": {
+   "decision": "pass",
+   "reasons": [],
+   "near_miss_ratio": null
+  }
+ },
+ {
+  "notice": {
+   "notice_id": "FX20-000",
+   "title": "가상시 소액 SW 유지보수 수의계약",
+   "agency": "가상기관",
+   "estimated_price": 35000000,
+   "class_name": "ICT 서비스",
+   "notice_kind": "등록공고",
+   "contract_method": "수의계약",
+   "service_div": "일반용역",
+   "category": "용역",
+   "source": "ops"
+  },
+  "expect_rule": {
+   "decision": "pass",
+   "reasons": [],
+   "near_miss_ratio": null
+  }
+ }
+]
