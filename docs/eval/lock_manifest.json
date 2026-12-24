@@ -1,0 +1,27 @@
+{
+ "extra": {
+  "eval_gold_sha256": "43f6f390d7266b4b85c603d195b517085ab880becec77e13e8f58edcdb500d80",
+  "eval_notices_sha256": "91dfad484eea78e5ef4e88ef710c1d10258d36b109137b2cf51fa491c3303c9e"
+ },
+ "files": {
+  "config/profile.p1.yaml": "7d5bc48682cc3a6d05360774fd8598d877b4e7611beb823604736282bf6d174b",
+  "config/prompts/judge.v1.md": "be1bcfbf9afb9e05cd9851e04c55bf0f64584abe455ec6d17dfa55fb16b87b96",
+  "config/rules.v1.yaml": "adc3ee12a4c3ab5fd1be5f08f90cc3c1f4ac11b4fc06f3f16762bc7020ff2928",
+  "docs/eval/label_criteria.md": "64859c1fbd1dad83a41df26786f6e711936c9a96df13f142286afff7ac4ce038",
+  "scripts/run_eval.py": "71db742d1d34266829be898a7978e7c821cc859ad01309da4ff7711b708ec49e",
+  "src/g2b_ax/collector.py": "6e4b64274d9d96649206e532df3bb055b4cbf90fed47e0bc40cabd55163c966f",
+  "src/g2b_ax/config.py": "0f611378372c0918b26bb1e995d7d4633fd2aec35351c31c2919c0f8d0d5b0f1",
+  "src/g2b_ax/eligibility.py": "b9519d212a7d9211606882c16cd76bdb85672a41768818d896e97b9f68d5228c",
+  "src/g2b_ax/evaluate.py": "ceb7220ddd6cb5bfe787cd8b86e9f815081e96c488a8f5802ebdb743b29bc03d",
+  "src/g2b_ax/evidence.py": "7282d21cadd2efcb09369a97ba2e333e2a5af57e1a3408ff78ca1f982c2d0329",
+  "src/g2b_ax/llm.py": "5009594689054d3b21d5fc59625017d1ad3e636d60ffd14987ec66b9b32fb49f",
+  "src/g2b_ax/models.py": "a5b193bd74812c9ca7850ee5c06bdb9a6ef1977ea04597448382befcbdc85649",
+  "src/g2b_ax/normalize.py": "628144f77e5ca2b1f2e286209ad7e66483ec07d682c45583b281811ec83c4e83",
+  "src/g2b_ax/review_queue.py": "d35834af6ab5c85c3230b31ac4deef5d6421c34c7704a8fb2487625375754fad",
+  "src/g2b_ax/rules.py": "d6bacd71d46bc0839964a76e0ebff5cda2f5d76d7ef4142390d25f7bd3b7c8bc",
+  "src/g2b_ax/sampling.py": "2a8cc867a49e7bbd920009aec9ea5b55e0e989905ed24140f577400693cc0dd9",
+  "src/g2b_ax/store.py": "9b434b0ef7ed6553e4f229952ecf56b84b7f4684c9f958161556707969bb9d1c"
+ },
+ "model": "gemini-3.5-flash-lite",
+ "temperature": 0.0
+}

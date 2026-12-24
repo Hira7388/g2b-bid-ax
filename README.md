@@ -25,6 +25,11 @@ n8n(매일 08:30) → Python API → 나라장터 수집 → 규칙 → Gemini �
 - 첫 번째 버전은 분류명 조건 때문에 지원 검토 2건을 놓쳤고 전결 오류가 13.4%였다. 오류를 고친 뒤 새 표본으로 다시 쟀다
 - 한계: 라벨러 1명, 프로필 1개, 표본이 작다
 
+- 기록: [성공 기준](docs/eval/success_criteria.md), [실행 정책](docs/eval/run_policy.md), [라벨 기준](docs/eval/label_criteria.md), [v1 결과](docs/eval/results-4576e1c11a52.md), [v2 결과](docs/eval/results-v2-22dc7f900e9f.md)
+- 설계: [구조](docs/design/architecture.md), [API 필드](docs/design/api-fields.md), [결정 기록](docs/adr/README.md)
+
+`docs/eval/lock_manifest.json`의 해시는 비공개 작업 저장소의 파일 기준이라, 공개본에서 정리한 파일과는 일부가 다르다.
+
 ## 설치
 
 Python 3.11 이상이 필요하다. 테스트는 네트워크와 키 없이 돌아간다.
@@ -76,6 +81,8 @@ python -m g2b_ax.mcp_server                                      # MCP 서버(st
 3. `python scripts/run_eval.py --split dev`
 4. 성공 기준(`docs/eval/success_criteria.md`)과 평가용 ID 해시(`docs/eval/eval_ids.sha256`)를 커밋하고, `bash scripts/freeze_eval.sh` 뒤 `lock_manifest.json`을 커밋한다
 5. `python scripts/run_eval.py --split eval` (1회)
+
+`docs/eval/`에 남아 있는 결과 파일이 있으면 잠금이 실행을 거부한다. 자신의 데이터로 평가하려면 `src/g2b_ax/evaluate.py`의 `EVAL_VERSION`을 올린다.
 
 ## 보안과 한계
 
