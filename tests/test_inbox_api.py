@@ -703,3 +703,34 @@ def test_screen_without_login_settings_is_closed_to_the_outside(db, monkeypatch)
     at = screen(db, monkeypatch)
     assert not at.exception and not at.tabs and not at.dataframe and not at.button
     assert "로그인 설정이 없어" in at.error[0].value
+
+
+def test_budget_bar_aligns_dot_with_dynamic_range():
+    import sys
+    from pathlib import Path
+    root = Path(__file__).resolve().parents[1]
+    if str(root / "app") not in sys.path:
+        sys.path.insert(0, str(root / "app"))
+    import brand
+
+    def dot_pct(html):
+        m = re.search(r'class="budget-dot([^"]*)" style="left:([0-9.]+)%"', html)
+        assert m
+        return float(m.group(2)), "out" in m.group(1)
+
+    h_mid = brand.budget_bar(200_000_000, 30_000_000, 500_000_000, "2억원", "3,000만원", "5억원")
+    pct, out = dot_pct(h_mid)
+    assert pct == 41.1 and not out
+    assert 'budget-tick" style="left:18.0%"' in h_mid
+    assert 'budget-tick" style="left:82.0%"' in h_mid
+
+    assert dot_pct(brand.budget_bar(30_000_000, 30_000_000, 500_000_000, "3,000만원", "3,000만원", "5억원")) == (18.0, False)
+    assert dot_pct(brand.budget_bar(500_000_000, 30_000_000, 500_000_000, "5억원", "3,000만원", "5억원")) == (82.0, False)
+
+    pct_hi, out_hi = dot_pct(brand.budget_bar(550_000_000, 30_000_000, 500_000_000, "5억 5,000만원", "3,000만원", "5억원"))
+    assert pct_hi > 82.0 and out_hi
+
+    h_dyn = brand.budget_bar(550_000_000, 100_000_000, 1_000_000_000, "5억 5,000만원", "1억원", "10억원")
+    assert dot_pct(h_dyn) == (50.0, False)
+    assert ">1억원</span>" in h_dyn and ">10억원</span>" in h_dyn
+    assert 'budget-tick" style="left:18.0%"' in h_dyn and 'budget-tick" style="left:82.0%"' in h_dyn

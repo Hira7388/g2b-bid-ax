@@ -18,7 +18,10 @@ header[data-testid="stHeader"] {background: transparent; height: 0 !important; m
 .budget-ok {position: absolute; top: 0; height: 100%; background: #93C5FD; border-radius: 999px}
 .budget-dot {position: absolute; top: -3px; width: 15px; height: 15px; border-radius: 50%; background: #0B5CAD;
              border: 2px solid #FFFFFF; box-shadow: 0 0 0 1px #0B5CAD; transform: translateX(-50%)}
-.budget-scale {display: flex; justify-content: space-between; font-size: 0.74rem; color: #64748B}
+.budget-dot.out {background: #B42318; box-shadow: 0 0 0 1px #B42318}
+.budget-tick {position: absolute; top: -2px; width: 1px; height: 13px; background: #94A3B8}
+.budget-scale {position: relative; height: 1.15rem; font-size: 0.74rem; color: #64748B}
+.budget-scale span {position: absolute; top: 0; white-space: nowrap}
 [class*="st-key-act-"] {background: #F8FAFC; border: 1px solid rgba(49, 51, 63, 0.2); border-top: 0;
                         border-radius: 0 0 10px 10px; padding: 0.65rem 0.85rem 0.55rem; margin-top: -1rem}
 h4 {padding-top: 0 !important}
@@ -198,21 +201,47 @@ def record(rule: str, ai: str, decision: str) -> str:
 
 
 def budget_bar(price: int, price_min: int | None, price_max: int | None, price_text: str, min_text: str, max_text: str) -> str:
-    """회사 적정 예산 범위(min~max) 대비 이 공고의 추정가격 위치를 막대로 보여 준다."""
-    lo = price_min or 0
-    hi = price_max or max(price, lo + 1)
-    top = max(int(hi * 1.4), price, 1)
-    left_pct = max(0.0, min(100.0, lo / top * 100))
-    right_pct = max(left_pct, min(100.0, hi / top * 100))
-    dot_pct = max(2.0, min(98.0, price / top * 100))
+    """회사 적정 예산 범위(min~max) 대비 이 공고의 추정가격 위치를 막대로 보여 준다.
+
+    설정된 [하한, 상한] 구간이 막대의 고정 눈금 위치와 일치하도록 3구간 비례 좌표로 계산한다.
+    """
+    lo = max(0, price_min or 0)
+    has_lo = lo > 0
+    has_hi = price_max is not None and price_max > lo
+    left_pct = 18.0 if has_lo else 0.0
+    right_pct = 82.0 if has_hi else 100.0
+
+    if has_lo and price <= lo:
+        dot_pct = max(2.0, (price / lo) * left_pct)
+    elif has_hi and price <= price_max:
+        dot_pct = left_pct + ((price - lo) / (price_max - lo)) * (right_pct - left_pct)
+    elif has_hi:
+        span = max(price_max * 0.4, price - price_max, 1)
+        dot_pct = min(98.0, right_pct + ((price - price_max) / span) * (98.0 - right_pct))
+    else:
+        top = max(lo * 3, price, 1)
+        dot_pct = min(98.0, left_pct + ((price - lo) / max(top - lo, 1)) * (98.0 - left_pct))
+    dot_pct = max(2.0, min(98.0, dot_pct))
+
+    out = (has_lo and price < lo) or (has_hi and price > price_max)
+    ticks = ""
+    labels = '<span style="left:0">0원</span>'
+    if has_lo:
+        ticks += f'<div class="budget-tick" style="left:{left_pct:.1f}%"></div>'
+        labels += f'<span style="left:{left_pct:.1f}%;transform:translateX(-50%)">{escape(min_text)}</span>'
+    if has_hi:
+        ticks += f'<div class="budget-tick" style="left:{right_pct:.1f}%"></div>'
+        labels += f'<span style="left:{right_pct:.1f}%;transform:translateX(-50%)">{escape(max_text)}</span>'
+        labels += '<span style="right:0">상한 초과</span>'
     return (
         f'<div class="budget-box">'
         f'<div class="budget-head"><span>적정 예산 범위 ({escape(min_text)} ~ {escape(max_text)})</span>'
         f'<b>이 공고: {escape(price_text)}</b></div>'
         f'<div class="budget-bar">'
         f'<div class="budget-ok" style="left:{left_pct:.1f}%;width:{max(right_pct - left_pct, 2.0):.1f}%"></div>'
-        f'<div class="budget-dot" style="left:{dot_pct:.1f}%"></div>'
+        f'{ticks}'
+        f'<div class="budget-dot{" out" if out else ""}" style="left:{dot_pct:.1f}%"></div>'
         f'</div>'
-        f'<div class="budget-scale"><span>0원</span><span>{escape(min_text)}</span><span>{escape(max_text)}</span><span>상한 초과</span></div>'
+        f'<div class="budget-scale">{labels}</div>'
         f'</div>'
     )

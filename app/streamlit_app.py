@@ -258,14 +258,13 @@ def change_form(db: Path, e: inbox.Entry) -> None:
 def ordered(tab: str, entries: list[inbox.Entry]) -> list[inbox.Entry]:
     """표 위에서 고른 순서. 열 제목을 눌러 정렬한 것과 달리 공고를 정해도 유지되고, 다음 공고도 이 순서로 고른다."""
     first = "추천 순" if tab == "wait" else "마감 순"
-    choices = [first, *(["마감 순"] if tab == "wait" else []), "금액 큰 순", "금액 작은 순"]
+    choices = [first, *(["마감 순"] if tab == "wait" else []), "금액 큰 순"]
     choice = st.segmented_control("정렬", choices, default=first, key=f"order-{tab}", label_visibility="collapsed") or first
     if choice == "추천 순":  # 급한 것 먼저, 그다음은 받은 순서(AI 의견 순). 보류한 것은 각 묶음의 끝
         return sorted(entries, key=lambda e: (0, e.held, e.notice.deadline) if urgent(e) else (1, e.held, datetime.min))
     if choice == "마감 순":
         return sorted(entries, key=lambda e: (e.expired, e.notice.deadline is None, e.notice.deadline or datetime.max))
-    sign = -1 if choice == "금액 큰 순" else 1
-    return sorted(entries, key=lambda e: (e.notice.estimated_price is None, sign * (e.notice.estimated_price or 0)))
+    return sorted(entries, key=lambda e: (e.notice.estimated_price is None, -(e.notice.estimated_price or 0)))
 
 
 def select(tab: str, entries: list[inbox.Entry], column: str, value) -> inbox.Entry:
