@@ -1,0 +1,17 @@
+# 결재함 화면 모양. 비밀은 여기 두지 않는다(secrets.toml).
+[theme]
+base = "light"
+primaryColor = "#0B5CAD"
+backgroundColor = "#F1F5F8"
+secondaryBackgroundColor = "#FFFFFF"
+textColor = "#17324D"
+borderColor = "#C5D2DC"
+# 글꼴은 Google Fonts에서 받는다. 받지 못하면 맑은 고딕으로 보인다
+font = "'IBM Plex Sans KR':https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600;700&display=swap, 'Malgun Gothic', sans-serif"
+baseRadius = "6px"
+
+[client]
+toolbarMode = "minimal"
+
+[browser]
+gatherUsageStats = false

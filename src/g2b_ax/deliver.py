@@ -92,7 +92,8 @@ def _queue_lines(item: ReviewItem, n: Notice) -> list[str]:
 
 
 def build_digest(run_id: str, ran_at: datetime, fetched: int, items: list[ReviewItem], notices: dict[str, Notice],
-                 errors: list[str] | None = None, stale_from: datetime | None = None, expired: int = 0, cancelled: list[Notice] | None = None, more_cancelled: int = 0) -> DailyDigest:
+                 errors: list[str] | None = None, stale_from: datetime | None = None, expired: int = 0, cancelled: list[Notice] | None = None, more_cancelled: int = 0,
+                 screen_url: str = "") -> DailyDigest:
     errors = list(errors or [])
     excluded = sum(1 for i in items if i.route == "auto" and i.rule.decision == "exclude")
     auto_ok = sorted((i for i in items if i.route == "auto" and i.rule.decision == "pass"), key=lambda i: _sort_key(notices[i.notice_id]))
@@ -100,7 +101,8 @@ def build_digest(run_id: str, ran_at: datetime, fetched: int, items: list[Review
                    key=lambda i: (queue_priority(i), _sort_key(notices[i.notice_id])))
     lines = [f"*오늘의 결재함* — {ran_at:%Y-%m-%d %H:%M}",
              f"수집 {fetched}건 · 규칙 제외 {excluded} · 자동 지원 검토 {len(auto_ok)} · 결재함 {len(queue)}"
-             + (f" · 마감 지남 {expired}" if expired else "")]
+             + (f" · 마감 지남 {expired}" if expired else "")
+             + (f" · <{screen_url}|결재함 열기>" if screen_url else "")]
     if stale_from:
         lines.append(f"_실시간 아님: 이번 수집이 실패해 {stale_from:%m/%d %H:%M} 실행 결과를 보여 줍니다._")
     for e in errors:

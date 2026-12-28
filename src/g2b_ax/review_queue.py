@@ -1,4 +1,4 @@
-"""규칙·LLM 판정을 비교해 전결(auto)과 결재함(queue)으로 나눈다.
+"""규칙·LLM 판정을 비교해 전결(auto)과 결재함(queue)으로 나눈다. 라우팅 표는 docs/design/architecture.md 4절.
 
 규칙이 exclude한 공고는 LLM을 호출하지 않는다. 사람의 동의/수정은 human에 기록한다.
 """

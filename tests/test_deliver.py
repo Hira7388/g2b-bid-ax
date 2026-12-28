@@ -172,3 +172,10 @@ def test_summary_falls_back_to_quote_and_is_truncated_and_escaped():
     long = it.model_copy(update={"llm": it.llm.model_copy(update={"summary": "A&B " + "가" * 300})})
     t = digest([long]).slack_text
     assert "A&amp;B" in t and "…" in t and "가" * 200 not in t
+
+
+def test_digest_links_to_the_screen_only_when_configured():
+    items, notices = [queue_item(1)], {"N1-000": notice(1)}
+    assert "결재함 열기" not in build_digest("r", NOW, 1, items, notices).slack_text
+    t = build_digest("r", NOW, 1, items, notices, screen_url="https://bid.example.com").slack_text
+    assert "<https://bid.example.com|결재함 열기>" in t.splitlines()[1]

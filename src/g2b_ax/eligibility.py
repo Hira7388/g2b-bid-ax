@@ -9,7 +9,7 @@ from .models import Notice
 
 REGION_OP = "getBidPblancListInfoPrtcptPsblRgn02"
 LICENSE_OP = "getBidPblancListInfoLicenseLimit02"
-# 회사 소재지로 고를 수 있는 값. 참가가능지역 응답에 실제로 나온 이름이다
+# 회사 소재지로 고를 수 있는 값. 참가가능지역 응답에 실제로 나온 이름이다(2026-12 확인)
 REGIONS = ["서울특별시", "부산광역시", "대구광역시", "인천광역시", "대전광역시", "울산광역시", "세종특별자치시",
            "경기도", "강원특별자치도", "충청북도", "충청남도", "전북특별자치도", "전남광주통합특별시",
            "경상북도", "경상남도", "제주특별자치도"]

@@ -7,13 +7,17 @@ n8n은 이 명령(또는 /run-daily API)을 08:30에 호출하기만 한다. 판
 """
 import argparse
 import os
+import re
+import sqlite3
 import sys
+import time
 import uuid
 from collections.abc import Callable
 from datetime import datetime, timedelta
 from pathlib import Path
 
-from . import inbox
+from . import inbox, ops_log
+from .backup import backup_db
 from .collector import CollectError, fetch_all
 from .config import SERVC_OPERATION, Settings
 from . import eligibility
@@ -44,17 +48,45 @@ class CappedJudge:
         return self.judge_.judge(notice, profile)
 
 
+def _screen_url() -> str:
+    """Slack 문구에 넣을 결재함 주소(.env의 SCREEN_URL). https 주소가 아니거나 링크를 깨뜨릴 글자가 있으면 넣지 않는다."""
+    url = os.environ.get("SCREEN_URL", "").strip()
+    return url if re.fullmatch(r"https://[^\s<>|]+", url) else ""
+
+
 def run_daily(s: Settings, *, collect: Callable[[datetime, datetime], list[dict]], judge, post: Callable[[str, str], None] | None,
               now: datetime, since: datetime | None = None, export_dir: Path | None = None,
               limits: eligibility.Limits | None = None) -> dict:
     """수집과 판정을 한 번 돌리고 결과 요약을 돌려준다. collect/judge/post는 주입(테스트에서 가짜로 바꾼다)."""
+    log = ops_log.setup(s.data_dir, [s.g2b_key, s.slack_webhook, os.environ.get("GEMINI_API_KEY", ""),
+                                     os.environ.get("API_TOKEN", "")])
+    started = time.monotonic()
+    log.info("실행 시작")
+    try:
+        res = _run(s, collect=collect, judge=judge, post=post, now=now, since=since, export_dir=export_dir, limits=limits)
+    except Exception:
+        log.exception("실행 중단")
+        raise
+    for e in res["errors"]:
+        log.warning(e)
+    log.info("실행 끝 run_id=%s 수집=%d 처리=%d 마감지남=%d slack=%s 오류=%d %.1f초", res["run_id"], res["fetched"], res["new"],
+             res["expired"], res["slack"].split(":")[0], len(res["errors"]), time.monotonic() - started)
+    return res
+
+
+def _run(s: Settings, *, collect, judge, post, now: datetime, since: datetime | None, export_dir: Path | None,
+         limits: eligibility.Limits | None) -> dict:
     profile, rules = load_company(s.data_dir)  # 수집 전에 읽는다: 파일이 깨졌으면 아무것도 받지 않고 알린다
+    errors: list[str] = []
+    try:
+        backup_db(s.data_dir / "ops.db", s.data_dir / "backups", now)  # 이번 실행이 바꾸기 전 상태
+    except (OSError, sqlite3.Error) as e:  # 백업이 안 돼도 오늘 결재함은 보낸다
+        errors.append(f"백업 실패: {type(e).__name__}: {e}")
     ops = connect(s.data_dir / "ops.db")
     prev = last_run(ops)
     begin = since or (datetime.fromisoformat(prev["range_end"]) - OVERLAP if prev else now - timedelta(hours=24))
     begin = max(begin, now - MAX_RANGE)
     run_id = now.strftime("%Y%m%d-%H%M%S-") + uuid.uuid4().hex[:6]
-    errors: list[str] = []
     stale_from = None
     notices: dict[str, Notice] = {}
     items: list[ReviewItem] = []
@@ -112,7 +144,8 @@ def run_daily(s: Settings, *, collect: Callable[[datetime, datetime], list[dict]
     more_cancelled = max(len(pending_off) - MAX_CANCELLED, 0)
     pending_off = pending_off[:MAX_CANCELLED]  # 문구에 실은 것만 알림 완료로 적고 나머지는 다음 실행에서 알린다
     called_off = [e.notice for e in pending_off]
-    digest = build_digest(run_id, now, fetched, shown, notices, errors, stale_from, expired, called_off, more_cancelled)
+    digest = build_digest(run_id, now, fetched, shown, notices, errors, stale_from, expired, called_off, more_cancelled,
+                          screen_url=_screen_url())
     csv_path, csv_rows = None, 0
     if export_dir is not None and shown:
         csv_path = Path(export_dir) / f"digest_{now:%Y%m%d_%H%M}.csv"

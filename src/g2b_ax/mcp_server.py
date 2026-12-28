@@ -47,7 +47,7 @@ def list_review_queue(limit: int = 20) -> dict:
     """결재함(사람이 확인해야 하는 공고) 목록. 마감 지난 공고는 뺀다. total은 전체 건수."""
     waiting = inbox.pending(inbox.load_entries(_db()))
     return {"total": len(waiting),
-            "items": [_summary(e.notice) | {"suggested": suggested_label(e.item),
+            "items": [_summary(e.notice) | {"suggested": suggested_label(e.item), "held": e.held,
                                              "reason": e.item.llm.summary if e.item.llm else ""}
                       for e in waiting[:max(limit, 0)]]}
 

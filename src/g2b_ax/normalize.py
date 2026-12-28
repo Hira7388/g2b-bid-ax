@@ -1,4 +1,4 @@
-"""원본 응답 dict -> Notice."""
+"""원본 응답 dict -> Notice. 필드 대응은 docs/design/api-fields.md."""
 from datetime import datetime
 
 from .models import Notice

@@ -9,6 +9,7 @@ n8n(매일 08:30) → Python API → 나라장터 수집 → 규칙 → Gemini �
 
 - **전결(자동 처리)**: 규칙으로 제외했거나, LLM이 `지원 검토`라고 했고 인용한 근거가 공고 값과 일치한 것
 - **결재함(사람 확인)**: 규칙을 통과한 나머지. LLM 호출이 실패해도 여기로 온다
+- **결정**: 정한 공고는 잠기고 `결정 바꾸기`로만 고친다(이력이 남는다). `보류`는 결재 대기에 남는다
 - **규칙 제외**: 취소공고, 금액 범위 밖, 참가 불가 지역, 분류가 `ICT 서비스`가 아니고 제목에 SW 단어도 없는 공고
 
 - 문서: [기획서](docs/입찰전결_기획서_v2.0.pdf), [상세 설계서](docs/입찰전결_상세설계서_v2.0.pdf)
@@ -27,14 +28,14 @@ n8n(매일 08:30) → Python API → 나라장터 수집 → 규칙 → Gemini �
 - 첫 번째 버전은 분류명 조건 때문에 지원 검토 2건을 놓쳤고 전결 오류가 13.4%였다. 오류를 고친 뒤 새 표본으로 다시 쟀다
 - 한계: 라벨러 1명, 프로필 1개, 표본이 작다
 
-- 기록: [성공 기준](docs/eval/success_criteria.md), [실행 정책](docs/eval/run_policy.md), [라벨 기준](docs/eval/label_criteria.md), [v1 결과](docs/eval/results-4576e1c11a52.md), [v2 결과](docs/eval/results-v2-22dc7f900e9f.md)
+- 기록: [성공 기준](docs/eval/success_criteria.md), [실행 정책](docs/eval/run_policy.md), [라벨 기준](docs/eval/label_criteria.md), [v1 결과](docs/eval/results-4576e1c11a52.md), [v2 결과](docs/eval/results-v2-22dc7f900e9f.md), [담당자용 요약](docs/eval/summary.md), [Before/After 시간 기록](docs/eval/time_record.md)
 - 설계: [구조](docs/design/architecture.md), [API 필드](docs/design/api-fields.md), [결정 기록](docs/adr/README.md)
 
 `docs/eval/lock_manifest.json`의 해시는 비공개 작업 저장소의 파일 기준이라, 공개본에서 정리한 파일과는 일부가 다르다.
 
 ## 설치
 
-Python 3.11 이상이 필요하다. 테스트는 네트워크와 키 없이 돌아간다.
+Python 3.12 이상이 필요하다(확인한 버전은 3.14). 테스트는 네트워크와 키 없이 돌아간다.
 
 ```bash
 git clone https://github.com/Hira7388/g2b-bid-ax.git
@@ -45,7 +46,7 @@ python -m venv .venv
 가상환경을 켠다. Windows PowerShell은 `.venv\Scripts\Activate.ps1`, macOS·Linux는 `source .venv/bin/activate`.
 
 ```bash
-pip install -e ".[dev,app]"
+pip install -e ".[dev,app]" -c constraints.txt
 python -m pytest -q
 ```
 
@@ -59,6 +60,7 @@ python -m pytest -q
 | `GEMINI_API_KEY` | 판정할 때 | Google AI Studio |
 | `SLACK_WEBHOOK_URL` | 선택 | Slack 수신 웹훅. 비우면 전송하지 않는다 |
 | `API_TOKEN` | 선택 | 직접 정한 긴 문자열. 넣으면 API의 POST에 `X-Token` 헤더가 필요하다 |
+| `SCREEN_URL` | 선택 | 결재함 화면의 https 주소. 넣으면 Slack 알림에 "결재함 열기" 링크가 붙는다 |
 | `G2B_DATA_DIR` | 선택 | 데이터 폴더. 비우면 저장소의 `data/` |
 
 회사 프로필은 `config/profile.p1.yaml`, 규칙은 `config/rules.v1.yaml`, 판정 프롬프트는 `config/prompts/judge.v1.md`다. 화면의 `회사 소개` 탭에서 금액·지역·하는 일을 바꿀 수도 있다.
@@ -90,9 +92,10 @@ python -m g2b_ax.mcp_server                                      # MCP 서버(st
 
 - 키와 웹훅 주소는 저장소에 두지 않는다
 - 판정할 때 공고 항목과 회사 소개가 Gemini API로 전송된다. 사내 비밀은 회사 소개에 적지 않는다
-- API와 화면은 `127.0.0.1`에만 연다. 화면에는 로그인이 없다
+- API와 화면은 `127.0.0.1`에만 연다
+- 팀 로그인(Google OAuth)은 선택이다. `.streamlit/secrets.toml.example`을 `secrets.toml`로 복사해 채우면 켜지고, 허용한 이메일만 들어오며 결정한 사람이 남는다. 파일이 없으면 로그인 없는 로컬 모드이고 다른 PC에서 온 접속은 막는다([ADR-0012](docs/adr/0012-team-login-google-oidc.md), [ADR-0013](docs/adr/0013-laptop-as-server.md))
 - 근거 검증은 인용이 공고에 실제로 있는지만 본다. 판정이 맞는지는 보장하지 않으므로 원문을 확인한다
-- 첨부 파일(참가 자격, 과업 내용)은 읽지 않는다
+- 판정은 첨부 파일을 읽지 않는다. 결재함·자동 지원 검토에서 버튼을 누르면 그 첨부(hwpx·pdf) 1개의 글자를 화면에 보여 준다([ADR-0011](docs/adr/0011-attachment-on-demand.md)). hwp와 스캔 문서는 직접 열어야 한다
 - 팀 1개, 용역 공고만 다룬다
 
 ## 데이터

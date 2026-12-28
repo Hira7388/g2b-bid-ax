@@ -1,7 +1,7 @@
 """라벨링 화면.  streamlit run app/label_app.py
 
 `<G2B_DATA_DIR>/labels/label_sheet.csv`를 한 건씩 보여 주고 같은 파일에 저장한다.
-편향을 막으려고 원문 링크·마감일·AI 판정은 보여 주지 않는다.
+라벨 기준(docs/eval/label_criteria.md)대로 원문 링크·마감일·AI 판정은 보여 주지 않는다.
 """
 import csv
 import sys

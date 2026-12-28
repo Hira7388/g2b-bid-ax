@@ -1,4 +1,4 @@
-"""모듈 사이의 계약(pydantic)."""
+"""모듈 사이의 계약(pydantic). 필드 이름 근거는 docs/design/architecture.md 3절."""
 from datetime import datetime
 from typing import Literal
 

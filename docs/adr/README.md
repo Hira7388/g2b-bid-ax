@@ -12,3 +12,6 @@
 | [0008](0008-llm-model-flash-lite.md) | 판정 LLM은 gemini-3.5-flash-lite | Accepted |
 | [0009](0009-ci-only-no-web-deploy.md) | CI만 쓰고 웹에는 배포하지 않는다 | Accepted |
 | [0010](0010-eval-v2-after-v1.md) | v1 평가 뒤 새 데이터로 v2 평가를 한다 | Accepted |
+| [0011](0011-attachment-on-demand.md) | 첨부는 버튼을 누른 파일 1개만 받아 화면에 보여 준다 | Accepted |
+| [0012](0012-team-login-google-oidc.md) | 팀 로그인은 Google OIDC와 허용 이메일 목록 | Accepted |
+| [0013](0013-laptop-as-server.md) | 노트북을 결재함 서버로 쓰고 터널로 연다 | Accepted |

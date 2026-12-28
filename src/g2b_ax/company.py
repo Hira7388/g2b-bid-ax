@@ -3,7 +3,12 @@
 저장 위치는 `<G2B_DATA_DIR>/company.yaml`(저장소 밖). 파일이 없으면 `config/`의 P1 값을 그대로 쓴다.
 평가(`run_eval.py`)는 이 파일을 읽지 않고 `config/`만 쓴다.
 """
+import json
+import threading
+from dataclasses import dataclass
+from datetime import datetime
 from pathlib import Path
+from typing import Any
 
 import yaml
 from pydantic import BaseModel, Field, model_validator
@@ -13,11 +18,31 @@ from .models import Profile
 from .rules import Rules, load_profile, load_rules
 
 FILE = "company.yaml"
+HISTORY = "company_history.jsonl"  # 판정 기준이 언제 누구 때문에 바뀌었는지. 추가만 한다
+FIELD_NAMES = {"name": "회사 이름", "makes": "주로 만드는 것", "good_at": "잘하는 것", "not_doing": "하지 않는 일",
+               "price_min": "최소 금액", "price_max": "최대 금액", "keywords": "관심 키워드", "region": "소재지"}
+_saving = threading.Lock()  # 화면 접속은 한 프로세스의 스레드다: 비교와 저장 사이에 끼어들지 못하게
+ANY: Any = object()  # seen을 주지 않음: 비교하지 않고 저장한다
 MAKES = ["홈페이지·웹", "모바일 앱", "업무 시스템", "데이터", "AI", "유지보수"]
 
 
 class CompanyError(Exception):
     """company.yaml을 읽을 수 없다. 기본값으로 대체하지 않고 알린다."""
+
+
+class CompanyChanged(Exception):
+    """화면을 연 뒤 다른 사람이 먼저 저장했다."""
+
+    def __init__(self, user: str | None):
+        super().__init__("회사 소개가 그 사이 바뀌었습니다")
+        self.user = user
+
+
+@dataclass
+class Change:
+    at: datetime
+    user: str | None
+    fields: list[str]
 
 
 class Team(BaseModel):
@@ -60,13 +85,48 @@ def load_team(data_dir: Path) -> Team | None:
         raise CompanyError(f"회사 소개 파일을 읽을 수 없습니다: {path} ({type(e).__name__})") from e
 
 
-def save_team(data_dir: Path, team: Team) -> None:
+def changes(data_dir: Path) -> list[Change]:
+    """회사 소개를 바꾼 기록을 오래된 순으로. 깨진 줄은 건너뛴다: 기록 때문에 화면이 멈추면 안 된다."""
+    path = Path(data_dir) / HISTORY
+    if not path.is_file():
+        return []
+    out = []
+    for line in path.read_text(encoding="utf-8", errors="replace").splitlines():
+        try:
+            r = json.loads(line)
+            out.append(Change(datetime.fromisoformat(r["at"]), r["user"], r["fields"]))
+        except (ValueError, KeyError, TypeError):
+            continue
+    return out
+
+
+def save_team(data_dir: Path, team: Team, user: str | None = None, seen: Team | None = ANY) -> None:
+    """seen은 화면을 열 때의 값이다. 지금 저장된 값과 다르면 덮어쓰지 않고 CompanyChanged."""
+    with _saving:
+        _save(data_dir, team, user, seen)
+
+
+def _save(data_dir: Path, team: Team, user: str | None, seen: Team | None) -> None:
     path = Path(data_dir) / FILE
+    if seen is not ANY or path.exists():
+        old = load_team(data_dir)
+        if seen is not ANY and old != seen:
+            past = changes(data_dir)
+            raise CompanyChanged(past[-1].user if past else None)
+    else:
+        old = None
+    fields = ["처음 저장"] if old is None else [n for k, n in FIELD_NAMES.items() if getattr(old, k) != getattr(team, k)]
+    if not fields:
+        return
     teams = yaml.safe_load(path.read_text(encoding="utf-8"))["teams"] if path.exists() else []
     teams[:1] = [team.model_dump()]
     path.parent.mkdir(parents=True, exist_ok=True)
     tmp = path.with_suffix(".tmp")
     tmp.write_text(yaml.safe_dump({"teams": teams}, allow_unicode=True, sort_keys=False), encoding="utf-8")
+    # 기록을 먼저 남긴다: 기록에 실패하면 판정 기준도 바꾸지 않는다
+    row = {"at": datetime.now().replace(microsecond=0).isoformat(), "user": user, "fields": fields, "team": team.model_dump()}
+    with (path.parent / HISTORY).open("a", encoding="utf-8") as f:
+        f.write(json.dumps(row, ensure_ascii=False) + "\n")
     tmp.replace(path)
 
 

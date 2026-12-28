@@ -228,3 +228,36 @@ def test_stale_fallback_shows_the_latest_judgement_of_each_notice(s):
     c.close()
     _, sent = go(s, Collect(CollectError("끊김")), now=NOW + timedelta(days=1))
     assert "규칙 제외 1 · 자동 지원 검토 0" in sent[0][1]
+
+
+def test_run_backs_up_previous_state_and_writes_log(s):
+    go(s, Collect([raw(1)]))
+    go(s, Collect([raw(2)]), now=NOW + timedelta(days=1))
+    backup = s.data_dir / "backups" / "ops-20261224-083000.db"
+    assert count(connect(backup)) == 1  # 두 번째 실행 전 상태
+    text = (s.data_dir / "logs" / "g2b_ax.log").read_text(encoding="utf-8")
+    assert "실행 시작" in text and "실행 끝" in text
+
+
+def test_backup_failure_is_reported_and_run_continues(s, monkeypatch):
+    def boom(*a, **kw):
+        raise OSError("디스크 가득")
+
+    monkeypatch.setattr("g2b_ax.run_daily.backup_db", boom)
+    res, sent = go(s, Collect([raw(1)]))
+    assert res["new"] == 1
+    assert any(e.startswith("백업 실패") for e in res["errors"]) and "백업 실패" in sent[0][1]
+
+
+def test_unexpected_crash_is_logged_without_secrets(s):
+    with pytest.raises(RuntimeError):
+        go(s, Collect(RuntimeError(f"터짐 {s.slack_webhook}")))
+    text = (s.data_dir / "logs" / "g2b_ax.log").read_text(encoding="utf-8")
+    assert "RuntimeError" in text and "SECRET" not in text
+
+
+@pytest.mark.parametrize("url,linked", [("https://bid.example.com", True), ("http://bid.example.com", False), ("https://a|b> <x", False), ("", False)])
+def test_screen_link_comes_from_env_and_must_be_plain_https(s, monkeypatch, url, linked):
+    monkeypatch.setenv("SCREEN_URL", url)
+    _, sent = go(s, Collect([raw(1)]))
+    assert ("결재함 열기" in sent[0][1]) is linked
